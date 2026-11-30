@@ -12,4 +12,4 @@ If the canonical file cannot be retrieved, report that limitation and do not cla
 
 ## Shared CI runner and job names
 
-Follow the canonical [Almasi CI and shared runner economy](https://github.com/apodgorny/Knowledge/blob/master/code_style.md#almasi-ci-and-shared-runner-economy) rules. Use descriptive repository-qualified job names and avoid unnecessary work on shared runners. Preserve any stricter repository-specific CI and benchmark requirements.
+Follow the canonical [Almasi CI and shared runner economy](https://github.com/apodgorny/Knowledge/blob/master/AGENTS.md#almasi-ci-and-shared-runner-economy) rules. Use descriptive repository-qualified job names and avoid unnecessary work on shared runners. Preserve any stricter repository-specific CI and benchmark requirements.
