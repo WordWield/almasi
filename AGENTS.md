@@ -10,6 +10,8 @@ This file is the sole authority for code style. Do not rely on copies in chats, 
 
 If the canonical file cannot be retrieved, report that limitation and do not claim compliance. Re-read the canonical file for each new code task rather than assuming previously retrieved rules are still current.
 
-## Shared CI runner and job names
+## Canonical agent instructions
+
+Before starting work, read and follow the current [Knowledge/AGENTS.md](https://github.com/apodgorny/Knowledge/blob/master/AGENTS.md) in full. It defines shared instructions for all Almasi projects. This local file adds repository-specific requirements.
 
 Follow the canonical [Almasi CI and shared runner economy](https://github.com/apodgorny/Knowledge/blob/master/AGENTS.md#almasi-ci-and-shared-runner-economy) rules. Use descriptive repository-qualified job names and avoid unnecessary work on shared runners. Preserve any stricter repository-specific CI and benchmark requirements.
