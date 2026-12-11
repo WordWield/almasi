@@ -28,7 +28,7 @@ from ._progress import _Progress
 class _Libraries:
 
 	_DEFAULT_GIT_BASE   = 'https://github.com/WordWield'
-	_DEFAULT_CACHE      = '~/.cache/almasi/libraries'
+	_DEFAULT_CACHE      = '~/almasi/libraries'  # Default library checkout parent.
 	_PULL_TIMEOUT       = 15
 	_REQUIREMENTS_CACHE = '.almasi'
 

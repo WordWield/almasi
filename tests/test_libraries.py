@@ -344,7 +344,7 @@ class TestLibraries(unittest.TestCase):
 		with tempfile.TemporaryDirectory() as home:
 			origin     = os.path.join(home, 'almasi.example.git')
 			cli_origin = os.path.join(home, 'almasi.cli.git')
-			cache      = os.path.join(home, 'cache')
+			cache      = os.path.join(home, 'almasi', 'libraries')
 			os.makedirs(os.path.join(origin, 'root'))
 			os.makedirs(cli_origin)
 
@@ -372,7 +372,8 @@ if __name__ == '__main__':
 			shutil.copyfile(os.path.join(origin, 'example.py'), os.path.join(origin, 'root', 'test.py'))
 			self._commit(origin)
 
-			environment = dict(os.environ, ALMASI_PATH=cache, ALMASI_GIT_BASE=home)
+			environment = dict(os.environ, HOME=home, ALMASI_GIT_BASE=home)
+			environment.pop('ALMASI_PATH', None)
 			commands    = [
 				[sys.executable, '-m', 'almasi'],
 				[os.path.join(sysconfig.get_path('scripts'), 'almasi')]
@@ -381,7 +382,7 @@ if __name__ == '__main__':
 			for command in commands:
 				with self.subTest(command=command):
 					process = subprocess.run(
-						[*command, 'run', 'example', 'demo', 'Word Wield', '--flag'],
+						[*command, 'library', 'run', 'example', 'demo', 'Word Wield', '--flag'],
 						cwd            = home,
 						env            = environment,
 						capture_output = True,
@@ -400,7 +401,7 @@ if __name__ == '__main__':
 					self.assertTrue(os.path.isdir(os.path.join(cache, 'almasi.example', '.git')))
 
 			process = subprocess.run(
-				[*commands[0], 'test', 'example', '--flag'],
+				[*commands[0], 'library', 'test', 'example', '--flag'],
 				cwd            = home,
 				env            = environment,
 				capture_output = True,
@@ -420,7 +421,7 @@ if __name__ == '__main__':
 				text           = True
 			)
 			self.assertEqual(process.returncode, 0, process.stderr)
-			self.assertIn('{run,test}', process.stdout)
+			self.assertIn('{library,project}', process.stdout)
 
 			process = subprocess.run(
 				[*commands[0], '_dispatch', 'example'],
@@ -433,11 +434,13 @@ if __name__ == '__main__':
 			self.assertIn('invalid choice', process.stderr)
 
 			process = subprocess.run(
-				[*commands[0], 'test', 'cli'],
+				[*commands[0], 'library', 'test', 'cli'],
 				cwd            = home,
 				env            = environment,
 				capture_output = True,
 				text           = True
 			)
 			self.assertEqual(process.returncode, 0, process.stderr)
-			self.assertIn('Ran 5 tests', process.stderr)
+			self.assertIn('Ran 8 tests', process.stderr)
+			self.assertTrue(os.path.isdir(os.path.join(cache, 'almasi.cli', '.git')))
+			self.assertFalse(os.path.exists(os.path.join(home, '.cache', 'almasi')))
