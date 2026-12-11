@@ -2,6 +2,7 @@ name: Loader Python tests
 
 on:
   push:
+    branches: [main]
     paths:
       - '**/*.py'
       - '**/*.js'
@@ -19,6 +20,7 @@ on:
 
 jobs:
   tests:
+    name: 'almasi:${{ github.event_name == ''pull_request'' && format(''#{0}'', github.event.pull_request.number) || github.ref_name }}:Loader tests (Python ${{ matrix.python-version }})'
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -28,7 +30,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: WordWield/almasi.cli
-          ref: f956d0fcf1e2d6bc0fe30774da7401b112a77a46
+          ref: 111411a27eda4b491024d8b21e05ef2345744083
           path: .ci/cli
       - uses: actions/setup-python@v5
         with:

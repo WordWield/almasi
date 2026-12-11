@@ -25,7 +25,8 @@ The loader owns acquisition and delegation to a library's Python entry point. Co
 
 On first access in a process, a missing repository is cloned; an existing Git checkout is fast-forwarded when possible. Its requirements are installed when their content has no matching successful installation record in the active Python environment, and its entry point executes under `almasi.<name>`. Repeated imports reuse the same identity. A failed update uses the local checkout, but a failed initial clone, dependency installation or import is an error.
 
-- `ALMASI_PATH`: checkout parent (default `~/.cache/almasi/libraries`).
+- `ALMASI_PATH`: checkout parent (default `~/almasi/libraries`).
+  Since 0.2.6, existing checkouts at `~/.cache/almasi/libraries` are left untouched; set `ALMASI_PATH` to reuse them or move them manually.
 - `ALMASI_GIT_BASE`: trusted Git origin base (default `https://github.com/WordWield`).
 - Internal implementation `from almasi._libraries import _Libraries`: `get_path(name)`, `get_url(name)`, `is_cloned(name)`, `clone(name)`, `imp(name)`; names are public snake_case. `imp` returns the canonical published object.
 - `_Libraries.run(name, arguments, entry=None, cwd=None)`: acquire the named library and replace the current process with its standalone Python entry point (or the trusted relative `entry` path), forwarding the list of string arguments. If `cwd` is supplied, change to that directory after acquisition and before execution; otherwise preserve the caller's directory. A missing script raises `FileNotFoundError`. This operation does not return on successful execution. This internal loader contract is used by the first-party `almasi.cli`, not by applications.
@@ -48,9 +49,9 @@ The record tracks the top-level requirements file, not the installed package sta
 `almasi --version` prints the installed loader distribution version and exits
 without acquiring libraries or contacting Git.
 
-Other invocations of `almasi` (or `python -m almasi`) acquire and execute the dynamically updated [almasi.cli](https://github.com/WordWield/almasi.cli), forwarding arguments unchanged. Its public class methods own command names, signatures and help; consult `almasi --help` for the current interface. The loader remains responsible for acquisition and process replacement. Hub resolves its own workspaces under `~/almasi/<project>/` independently of the caller's directory.
+Other invocations of `almasi` (or `python -m almasi`) acquire and execute the dynamically updated [almasi.cli](https://github.com/WordWield/almasi.cli), forwarding arguments unchanged. Its public class methods own command names, signatures and help; consult `almasi --help` for the current interface. The loader remains responsible for acquisition and process replacement. Project workspaces are under `~/almasi/projects/<user>/<project>/`, independently of the caller's directory.
 
-Since 0.2.3, replace old direct library commands such as `almasi hub ...` with `almasi run hub ...`. No CLI download is attempted during pip installation or ordinary Python imports.
+Use `almasi library run <library> ...`, `almasi library test <library>` and `almasi project start <name>` with the current CLI. No CLI download is attempted during pip installation or ordinary Python imports.
 
 ## Testing
 
