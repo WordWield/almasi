@@ -44,6 +44,7 @@ case " $* " in
 		"$REAL_GIT" "$@"
 		status=$?
 		printf '%s end %s\n' "$WORKER" "$status" >> "$TRACE/events"
+		if [ "$WORKER" = crash ]; then touch "$TRACE/child.done"; fi
 		exit "$status"
 		;;
 esac
@@ -197,6 +198,29 @@ def _trial(home, revision, value, cold):
 				os.unlink(path)
 
 
+# Preserve the existing local-source fallback if upstream is unavailable.
+# ----------------------------------------------------------------------
+def _verify_offline(home, origin):
+	trace = os.path.join(home, 'trace')
+	name  = 'offline'
+
+	os.rename(origin, origin + '.offline')
+	_write(os.path.join(trace, 'go'), '')
+	process = _launch(home, name, 'import')
+
+	try:
+		result = _finish(process)
+		assert result['code'] == 0 and result['stdout'] == '200'
+		assert 'Using local version' in result['stderr']
+		print('PASS offline fallback', flush=True)
+	finally:
+		os.rename(origin + '.offline', origin)
+
+		if process.poll() is None:
+			os.killpg(process.pid, signal.SIGKILL)
+			process.communicate(timeout=TIMEOUT)
+
+
 # Test the kernel lifetime of a directory lock without a Git child.
 # ----------------------------------------------------------------------
 def _verify_release(home):
@@ -241,6 +265,7 @@ def _verify_orphan(home):
 		result = _finish(second)
 		assert result['code'] == 0
 		_write(os.path.join(trace, 'child.go'), '')
+		_wait(os.path.join(trace, 'child.done'))
 		first.communicate(timeout=TIMEOUT)
 
 		with open(os.path.join(trace, 'events')) as stream:
@@ -283,6 +308,7 @@ def _investigate(home):
 	_trial(home, _commit(origin, 200), 200, False)
 
 	if not DOCKER:
+		_verify_offline(home, origin)
 		_verify_release(home)
 		_verify_orphan(home)
 
