@@ -1,8 +1,7 @@
 # Verify shared checkout behavior using actual Docker, Git and pip.
-import os
 import json
+import os
 import subprocess
-import sys
 import tempfile
 import time
 import zipfile
@@ -71,12 +70,7 @@ def revise(home, version):
 
 # Start one isolated Python interpreter with the shared checkout mount.
 # ----------------------------------------------------------------------
-def launch(
-	home,
-	name,
-	source,
-	gate = ''
-):
+def launch(home, name, source, gate=''):
 	command = [
 		'docker', 'run', '--rm', '--name', name,
 		'--user', f'{os.getuid()}:{os.getgid()}',

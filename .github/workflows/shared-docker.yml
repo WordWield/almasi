@@ -5,6 +5,7 @@ on:
     branches: [experiment/shared-docker-checkouts]
     paths:
       - 'experiments/shared_docker.py'
+      - '.github/workflows/shared-docker.yml'
 
 jobs:
   shared:
@@ -13,6 +14,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Verify native Docker access
         run: docker info
       - name: Verify unchanged Loader sources
