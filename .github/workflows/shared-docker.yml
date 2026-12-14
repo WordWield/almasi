@@ -1,0 +1,21 @@
+name: Shared Docker checkout experiment
+
+on:
+  push:
+    branches: [experiment/shared-docker-checkouts]
+    paths:
+      - 'experiments/shared_docker.py'
+
+jobs:
+  shared:
+    name: 'almasi:${{ github.ref_name }}:Shared Docker checkouts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify native Docker access
+        run: docker info
+      - name: Verify unchanged Loader sources
+        run: git diff --exit-code 42f45c8912ea48e07797378a94b159ad78a4bb11 -- almasi pyproject.toml
+      - name: Execute frozen observations
+        run: python3 experiments/shared_docker.py
