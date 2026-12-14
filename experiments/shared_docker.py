@@ -76,11 +76,12 @@ def launch(home, name, source, gate=''):
 		'--user', f'{os.getuid()}:{os.getgid()}',
 		'-v', f'{home}:/probe', '-v', f'{LOADER}:/loader:ro',
 		'-e', 'HOME=/tmp', '-e', 'PYTHONPATH=/loader',
-		'-e', 'PIP_USER=1', '-e', 'PIP_DISABLE_PIP_VERSION_CHECK=1',
+		'-e', 'PIP_DISABLE_PIP_VERSION_CHECK=1',
 		'-e', 'PYTHONDONTWRITEBYTECODE=1',
 		'-e', 'ALMASI_PATH=/probe/cache', '-e', 'ALMASI_GIT_BASE=/probe/origin',
 		'-e', 'PATH=/probe/bin:/usr/local/bin:/usr/bin:/bin',
-		'-e', f'GATE={gate}', IMAGE, 'python', '-u', '-c', source
+		'-e', f'GATE={gate}', IMAGE, 'sh', '-c',
+		'python -m venv /tmp/probe-env && exec /tmp/probe-env/bin/python -u -c "$1"', 'sh', source
 	]
 	return subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
