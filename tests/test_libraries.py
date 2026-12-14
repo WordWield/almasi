@@ -170,3 +170,61 @@ if __name__ == '__main__':
 						repr(['demo', 'Word Wield', '--flag'])
 					])
 					self.assertTrue(os.path.isdir(os.path.join(cache, 'almasi.example', '.git')))
+
+	# Keep concurrent first imports and updates on a single valid Git checkout.
+	# ----------------------------------------------------------------------
+	def test_concurrent_git_imports(self):
+		with tempfile.TemporaryDirectory() as home:
+			origin = os.path.join(home, 'almasi.concurrent_lib.git')
+			cache  = os.path.join(home, 'cache')
+			entry  = os.path.join(origin, 'concurrent_lib.py')
+
+			subprocess.run(['git', 'init', '-q', origin], check=True)
+
+			environment = dict(os.environ, ALMASI_PATH=cache, ALMASI_GIT_BASE=home)
+			command     = [
+				sys.executable, '-c',
+				'import sys; sys.stdin.readline(); from almasi import concurrent_lib; print(concurrent_lib.value)'
+			]
+
+			for value in (1, 200):
+				with open(entry, 'w') as stream:
+					stream.write(f'value = {value}\n')
+
+				self._commit(origin)
+				processes = []
+
+				try:
+					for _ in range(8):
+						processes.append(subprocess.Popen(
+							command,
+							cwd    = home,
+							env    = environment,
+							stdin  = subprocess.PIPE,
+							stdout = subprocess.PIPE,
+							stderr = subprocess.PIPE,
+							text   = True
+						))
+
+					for process in processes:
+						process.stdin.write('\n')
+						process.stdin.flush()
+
+					for process in processes:
+						stdout, stderr = process.communicate(timeout=60)
+						self.assertEqual(process.returncode, 0, stderr)
+						self.assertEqual(stdout.strip(), str(value))
+						self.assertNotIn('Using local version', stderr)
+				finally:
+					for process in processes:
+						if process.poll() is None:
+							process.kill()
+
+						process.communicate(timeout=60)
+
+				checkout = os.path.join(cache, 'almasi.concurrent_lib')
+				actual   = subprocess.check_output(['git', '-C', checkout, 'rev-parse', 'HEAD'], text=True)
+				expected = subprocess.check_output(['git', '-C', origin, 'rev-parse', 'HEAD'], text=True)
+
+				self.assertEqual(actual, expected)
+				self.assertEqual(os.listdir(cache), ['almasi.concurrent_lib'])
