@@ -1,0 +1,46 @@
+name: Directory flock experiment
+
+on:
+  push:
+    branches: [experiment/directory-flock]
+    paths:
+      - 'experiments/directory_flock.py'
+      - 'experiments/directory_flock.patch'
+      - '.github/workflows/directory-flock.yml'
+
+jobs:
+  experiment:
+    name: 'almasi:${{ github.ref_name }}:Directory flock (${{ matrix.os }})'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build isolated candidate
+        shell: bash
+        run: |
+          git diff --exit-code 42f45c8912ea48e07797378a94b159ad78a4bb11 -- almasi pyproject.toml
+          candidate="$RUNNER_TEMP/flock-candidate"
+          mkdir "$candidate"
+          cp -R almasi pyproject.toml README.md LICENSE "$candidate/"
+          patch -p1 -d "$candidate" < experiments/directory_flock.patch
+          python -m compileall -q "$candidate/almasi"
+          python -m pip install "$candidate"
+      - name: Verify existing Loader contracts
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          python -m unittest discover -s "$GITHUB_WORKSPACE/tests"
+      - name: Verify independent processes
+        run: python experiments/directory_flock.py "$RUNNER_TEMP/flock-candidate"
+      - name: Verify Docker bind mounts
+        if: runner.os == 'Linux'
+        run: python experiments/directory_flock.py "$RUNNER_TEMP/flock-candidate" --docker
