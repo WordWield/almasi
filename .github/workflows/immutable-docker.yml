@@ -1,0 +1,24 @@
+name: Immutable shared library revisions
+
+on:
+  push:
+    branches: [experiment/shared-docker-checkouts]
+    paths:
+      - 'experiments/immutable_docker.py'
+
+jobs:
+  versions:
+    name: 'almasi:${{ github.ref_name }}:Immutable shared library revisions'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify unchanged Loader
+        run: git diff --exit-code 42f45c8912ea48e07797378a94b159ad78a4bb11 -- almasi pyproject.toml
+      - name: Verify Docker and run frozen observations
+        run: |
+          docker info
+          python3 -m py_compile experiments/immutable_docker.py
+          python3 experiments/immutable_docker.py
