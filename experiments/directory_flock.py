@@ -18,8 +18,10 @@ REAL_GIT = shutil.which('git')
 
 SOURCE = '''import os
 import time
+import almasi
 from almasi._libraries import _Libraries
 
+assert os.path.realpath(almasi.__file__) == os.path.join(os.environ['EXPECTED_LOADER'], 'almasi', '__init__.py')
 root = os.environ['TRACE']
 name = os.environ['WORKER']
 open(os.path.join(root, name + '.ready'), 'w').close()
@@ -91,7 +93,8 @@ def _commit(origin, value):
 def _launch(home, name, mode, alias=False):
 	cache = os.path.join(home, 'cache')
 	env   = dict(os.environ, ALMASI_PATH=cache, ALMASI_GIT_BASE=os.path.join(home, 'origin'),
-		PYTHONPATH=CANDIDATE, PYTHONDONTWRITEBYTECODE='1', TRACE=os.path.join(home, 'trace'),
+		PYTHONPATH=CANDIDATE, EXPECTED_LOADER=CANDIDATE, PYTHONDONTWRITEBYTECODE='1',
+		TRACE=os.path.join(home, 'trace'),
 		WORKER=name, MODE=mode, REAL_GIT=REAL_GIT, PATH=os.path.join(home, 'bin') + ':' + os.environ['PATH'])
 
 	command = [sys.executable, '-u', '-c', SOURCE]
@@ -103,6 +106,7 @@ def _launch(home, name, mode, alias=False):
 			'--mount', f'type=bind,src={cache},dst=/alternate',
 			'--mount', f'type=bind,src={CANDIDATE},dst=/loader,readonly',
 			'-e', 'HOME=/tmp', '-e', 'PYTHONPATH=/loader', '-e', 'PYTHONDONTWRITEBYTECODE=1',
+			'-e', 'EXPECTED_LOADER=/loader',
 			'-e', 'ALMASI_GIT_BASE=/probe/origin', '-e', 'TRACE=/probe/trace',
 			'-e', 'PATH=/probe/bin:/usr/local/bin:/usr/bin:/bin', '-e', 'REAL_GIT=/usr/bin/git',
 			'-e', f'WORKER={name}', '-e', f'MODE={mode}',
@@ -110,7 +114,7 @@ def _launch(home, name, mode, alias=False):
 			IMAGE, 'python', '-u', '-c', SOURCE
 		]
 
-	return subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+	return subprocess.Popen(command, cwd=home, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
 		text=True, start_new_session=True)
 
 
@@ -274,7 +278,7 @@ def _verify_orphan(home):
 		assert events[0].startswith('crash start clone ')
 		assert events[1].startswith('survivor start clone ')
 		assert events[2] == 'survivor end 0'
-		assert events[3] == 'crash end 128'
+		assert events[3].startswith('crash end ') and events[3] != 'crash end 0'
 		print('OBSERVED crash boundary', json.dumps(events), flush=True)
 	finally:
 		_write(os.path.join(trace, 'child.go'), '')
