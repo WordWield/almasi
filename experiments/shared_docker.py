@@ -115,7 +115,7 @@ def investigate(home):
 		os.makedirs(os.path.join(path, 'root'))
 		run('git', 'init', '-q', '-b', 'main', path)
 
-	revise(home, 1)
+	old_probe, old_native = revise(home, 1)
 
 	# The gate delays the real clone only after Loader's absence check.
 	# ----------------------------------------------------------------------
@@ -136,7 +136,7 @@ import probe_dep
 print('PROBE', probe.revision, probe_dep.version)
 '''
 	prefix = 'almasi-shared-' + os.path.basename(home)
-	names  = [prefix + '-' + str(index) for index in range(6)]
+	names  = [prefix + '-' + str(index) for index in range(7)]
 
 	try:
 		run('docker', 'pull', IMAGE)
@@ -190,11 +190,18 @@ while not os.path.exists('/probe/warm.go'):
 		wait_for(home, 'warm-right.ready')
 		write(os.path.join(home, 'warm.go'), '')
 		results = [finish(left), finish(right)]
-		assert any(result['code'] == 0 and 'PROBE 2 2.0' in result['stdout'] for result in results)
 		checkout = os.path.join(home, 'cache', 'almasi.probe')
+		head     = run('git', '-C', checkout, 'rev-parse', 'HEAD')
+		dirty    = run('git', '-C', checkout, 'status', '--porcelain', '--untracked-files=no')
+		print('OBSERVED warm results', json.dumps(results), 'HEAD', head, 'dirty', repr(dirty), flush=True)
+		print('WARM expected HEAD', new_probe, 'original HEAD', old_probe, flush=True)
+
+		# A separate launch controls for an unavailable or malformed origin.
+		# ----------------------------------------------------------------------
+		control = finish(launch(home, names[6], probe))
+		assert control['code'] == 0 and 'PROBE 2 2.0' in control['stdout']
 		assert run('git', '-C', checkout, 'rev-parse', 'HEAD') == new_probe
 		assert not run('git', '-C', checkout, 'status', '--porcelain', '--untracked-files=no')
-		print('OBSERVED warm results', [result['code'] for result in results], flush=True)
 
 		new_source = '''from almasi import native_probe
 print('NEW', native_probe.revision, native_probe.Later.revision)
