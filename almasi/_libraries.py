@@ -16,7 +16,9 @@ import re
 import subprocess
 import sys
 
-from threading import RLock
+from contextlib import contextmanager
+from fcntl      import flock, LOCK_EX
+from threading  import RLock
 
 from ._git      import _Git
 from ._progress import _Progress
@@ -50,6 +52,22 @@ class _Libraries:
 					check          = True
 				)
 
+	# Serialize source changes across processes sharing the checkout parent.
+	# ----------------------------------------------------------------------
+	@staticmethod
+	@contextmanager
+	def _lock_directory(path):
+		directory = os.path.dirname(path)
+		os.makedirs(directory, exist_ok=True)
+
+		fd = os.open(directory, os.O_RDONLY)
+
+		try:
+			flock(fd, LOCK_EX)
+			yield
+		finally:
+			os.close(fd)
+
 	# Reuse a local checkout if an update is unavailable.
 	# ----------------------------------------------------------------------
 	@classmethod
@@ -57,21 +75,25 @@ class _Libraries:
 		path      = cls.get_path(name)
 		qualified = f'almasi.{name}'
 
-		if cls.is_cloned(name):
-			try:
-				is_repository = _Git.is_repository(path)
-			except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
-				details = getattr(error, 'stderr', None) or str(error)
-				_Progress.warning(qualified, f'Using local version ({str(details).strip()})')
-			else:
-				if is_repository:
-					with _Progress(qualified, 'Updating', 'Updated') as progress:
-						try:
-							_Git.pull(path, timeout=cls._PULL_TIMEOUT)
-						except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
-							details = getattr(error, 'stderr', None) or str(error)
-							progress.warn(f'Using local version ({str(details).strip()})')
-		else:
+		with cls._lock_directory(path):
+			is_cloned = cls.is_cloned(name)
+
+			if is_cloned:
+				try:
+					is_repository = _Git.is_repository(path)
+				except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+					details = getattr(error, 'stderr', None) or str(error)
+					_Progress.warning(qualified, f'Using local version ({str(details).strip()})')
+				else:
+					if is_repository:
+						with _Progress(qualified, 'Updating', 'Updated') as progress:
+							try:
+								_Git.pull(path, timeout=cls._PULL_TIMEOUT)
+							except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+								details = getattr(error, 'stderr', None) or str(error)
+								progress.warn(f'Using local version ({str(details).strip()})')
+
+		if not is_cloned:
 			path = cls.clone(name)
 
 		cls._install_requirements(path, qualified)
@@ -158,10 +180,9 @@ class _Libraries:
 	def clone(cls, name: str) -> str:
 		destination = cls.get_path(name)
 
-		with cls._lock:
+		with cls._lock, cls._lock_directory(destination):
 			if not cls.is_cloned(name):
 				with _Progress(f'almasi.{name}', 'Cloning', 'Cloned'):
-					os.makedirs(os.path.dirname(destination), exist_ok=True)
 					_Git.clone(cls.get_url(name), destination)
 
 		return destination
