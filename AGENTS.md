@@ -14,4 +14,8 @@ If the canonical file cannot be retrieved, report that limitation and do not cla
 
 Before starting work, read and follow the current [Knowledge/AGENTS.md](https://github.com/apodgorny/Knowledge/blob/master/AGENTS.md) in full. It defines shared instructions for all Almasi projects. This local file adds repository-specific requirements.
 
-Follow the canonical [Almasi CI and shared runner economy](https://github.com/WordWield/almasi.culture/blob/master/style.ci.md) rules. Use descriptive repository-qualified job names and avoid unnecessary work on shared runners. Preserve any stricter repository-specific CI and benchmark requirements.
+Follow the canonical [Almasi CI and shared runner economy](https://github.com/WordWield/almasi.culture/blob/master/style.git.md#almasi-ci-and-shared-runner-economy) rules. Use descriptive repository-qualified job names and avoid unnecessary work on shared runners. Preserve any stricter repository-specific CI and benchmark requirements.
+
+## Codex review
+
+Codex reviews, including automatic reviews, must assess adherence to the current applicable [Almasi Culture](https://github.com/WordWield/almasi.culture/blob/master/AGENTS.md) rules in addition to technical correctness. Read and follow the canonical [review requirements](https://github.com/WordWield/almasi.culture/blob/master/style.git.md#codex-review-of-culture-adherence).
