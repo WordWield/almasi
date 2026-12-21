@@ -14,4 +14,4 @@ If the canonical file cannot be retrieved, report that limitation and do not cla
 
 Before starting work, read and follow the current [Knowledge/AGENTS.md](https://github.com/apodgorny/Knowledge/blob/master/AGENTS.md) in full. It defines shared instructions for all Almasi projects. This local file adds repository-specific requirements.
 
-Follow the canonical [Almasi CI and shared runner economy](https://github.com/apodgorny/Knowledge/blob/master/AGENTS.md#almasi-ci-and-shared-runner-economy) rules. Use descriptive repository-qualified job names and avoid unnecessary work on shared runners. Preserve any stricter repository-specific CI and benchmark requirements.
+Follow the canonical [Almasi CI and shared runner economy](https://github.com/WordWield/almasi.culture/blob/master/style.ci.md) rules. Use descriptive repository-qualified job names and avoid unnecessary work on shared runners. Preserve any stricter repository-specific CI and benchmark requirements.
