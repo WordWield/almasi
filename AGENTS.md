@@ -2,9 +2,9 @@
 
 ## Canonical code style
 
-Before writing, reviewing, or modifying code, read the current `code_style.md` directly from the `master` branch of `apodgorny/Knowledge`:
+Before writing, reviewing, or modifying code, read the current `style.code.md` directly from the `master` branch of `WordWield/almasi.culture`:
 
-https://github.com/apodgorny/Knowledge/blob/master/code_style.md
+https://github.com/WordWield/almasi.culture/blob/master/style.code.md
 
 This file is the sole authority for code style. Do not rely on copies in chats, project attachments, memory, or local directories: they may be outdated.
 
@@ -12,7 +12,7 @@ If the canonical file cannot be retrieved, report that limitation and do not cla
 
 ## Canonical agent instructions
 
-Before starting work, read and follow the current [Knowledge/AGENTS.md](https://github.com/apodgorny/Knowledge/blob/master/AGENTS.md) in full. It defines shared instructions for all Almasi projects. This local file adds repository-specific requirements.
+Before starting work, read and follow the current [Almasi Culture/AGENTS.md](https://github.com/WordWield/almasi.culture/blob/master/AGENTS.md) in full. It defines shared instructions for all Almasi projects. This local file adds repository-specific requirements.
 
 Follow the canonical [Almasi CI and shared runner economy](https://github.com/WordWield/almasi.culture/blob/master/style.git.md#almasi-ci-and-shared-runner-economy) rules. Use descriptive repository-qualified job names and avoid unnecessary work on shared runners. Preserve any stricter repository-specific CI and benchmark requirements.
 
