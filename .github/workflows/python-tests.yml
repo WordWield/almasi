@@ -30,8 +30,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: WordWield/almasi.cli
-          ref: 111411a27eda4b491024d8b21e05ef2345744083
+          ref: c56288b542d26f1d61e6aaeaad1a65d55587ec41
           path: .ci/cli
+      - uses: actions/checkout@v4
+        with:
+          repository: WordWield/almasi.a
+          ref: c67c5ab67f3fcecf925b0ef7c3253c86211e3851
+          path: .ci/core
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
@@ -44,6 +49,7 @@ jobs:
       - name: Test installed loader outside its source tree
         env:
           ALMASI_CLI_SOURCE: ${{ github.workspace }}/.ci/cli
+          ALMASI_CORE_SOURCE: ${{ github.workspace }}/.ci/core
         run: |
           cd "$RUNNER_TEMP"
           python -m unittest discover -s "$GITHUB_WORKSPACE/tests"

@@ -51,14 +51,14 @@ without acquiring libraries or contacting Git.
 
 Other invocations of `almasi` (or `python -m almasi`) acquire and execute the dynamically updated [almasi.cli](https://github.com/WordWield/almasi.cli), forwarding arguments unchanged. Its public class methods own command names, signatures and help; consult `almasi --help` for the current interface. The loader remains responsible for acquisition and process replacement. Project workspaces are under `~/almasi/projects/<user>/<project>/`, independently of the caller's directory.
 
-Use `almasi library run <library> ...`, `almasi library test <library>` and `almasi project start <name>` with the current CLI. No CLI download is attempted during pip installation or ordinary Python imports.
+Use `almasi lib run <library> ...`, `almasi lib test <library>` and `almasi project start <name>` with the current CLI. No CLI download is attempted during pip installation or ordinary Python imports.
 
 ## Testing
 
 The installed-loader test suite uses an actual CLI checkout as a local Git
-fixture. Set `ALMASI_CLI_SOURCE` to the absolute path of an `almasi.cli`
-checkout before running `python -m unittest discover -s tests` from the
-loader repository. CI supplies a pinned CLI revision and tests the installed
+fixture. Set `ALMASI_CLI_SOURCE` and `ALMASI_CORE_SOURCE` to the absolute paths
+of `almasi.cli` and `almasi.a` checkouts before running `python -m unittest discover -s tests` from the
+loader repository. CI supplies pinned CLI and Core revisions and tests the installed
 wheel outside the loader checkout.
 
 ## Publishing
