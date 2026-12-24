@@ -344,11 +344,13 @@ class TestLibraries(unittest.TestCase):
 		with tempfile.TemporaryDirectory() as home:
 			origin     = os.path.join(home, 'almasi.example.git')
 			cli_origin = os.path.join(home, 'almasi.cli.git')
+			core_origin = os.path.join(home, 'almasi.a.git')
 			cache      = os.path.join(home, 'almasi', 'libraries')
 			os.makedirs(os.path.join(origin, 'root'))
 			os.makedirs(cli_origin)
+			os.makedirs(core_origin)
 
-			for repository in (origin, cli_origin):
+			for repository in (origin, cli_origin, core_origin):
 				subprocess.run(['git', 'init', '-q', repository], check=True)
 
 			shutil.copytree(
@@ -358,6 +360,13 @@ class TestLibraries(unittest.TestCase):
 				dirs_exist_ok = True
 			)
 			self._commit(cli_origin)
+			shutil.copytree(
+				os.environ['ALMASI_CORE_SOURCE'],
+				core_origin,
+				ignore        = shutil.ignore_patterns('.git'),
+				dirs_exist_ok = True
+			)
+			self._commit(core_origin)
 
 			with open(os.path.join(origin, 'example.py'), 'w') as stream:
 				stream.write('''import os
@@ -392,9 +401,12 @@ if __name__ == '__main__':
 					self.assertEqual(process.returncode, 7, process.stderr)
 					self.assertEqual(process.stderr.splitlines(), [
 						'✔ almasi.cli:        Up to date',
+						'✔ almasi.a:          Up to date',
+						'✔ almasi.cli:        Up to date',
 						'✔ almasi.example:    Up to date'
 					])
 					self.assertEqual(process.stdout.splitlines(), [
+						'Running library: example',
 						os.path.realpath(home),
 						repr(['demo', 'Word Wield', '--flag'])
 					])
@@ -409,6 +421,7 @@ if __name__ == '__main__':
 			)
 			self.assertEqual(process.returncode, 7, process.stderr)
 			self.assertEqual(process.stdout.splitlines(), [
+				'Testing library: example',
 				os.path.realpath(os.path.join(cache, 'almasi.example')),
 				repr(['--flag'])
 			])
@@ -421,7 +434,9 @@ if __name__ == '__main__':
 				text           = True
 			)
 			self.assertEqual(process.returncode, 0, process.stderr)
-			self.assertIn('{library,project}', process.stdout)
+			for name in ('lib', 'platform', 'project'):
+				self.assertIn(name, process.stdout)
+			self.assertNotIn('library', process.stdout)
 
 			process = subprocess.run(
 				[*commands[0], '_dispatch', 'example'],
@@ -441,6 +456,7 @@ if __name__ == '__main__':
 				text           = True
 			)
 			self.assertEqual(process.returncode, 0, process.stderr)
-			self.assertIn('Ran 8 tests', process.stderr)
+			self.assertIn('✅ Test help', process.stdout)
+			self.assertIn('✅ Test dispatch', process.stdout)
 			self.assertTrue(os.path.isdir(os.path.join(cache, 'almasi.cli', '.git')))
 			self.assertFalse(os.path.exists(os.path.join(home, '.cache', 'almasi')))

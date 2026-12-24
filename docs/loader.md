@@ -56,9 +56,9 @@ Use `almasi lib run <library> ...`, `almasi lib test <library>` and `almasi proj
 ## Testing
 
 The installed-loader test suite uses an actual CLI checkout as a local Git
-fixture. Set `ALMASI_CLI_SOURCE` to the absolute path of an `almasi.cli`
-checkout before running `python -m unittest discover -s tests` from the
-loader repository. CI supplies a pinned CLI revision and tests the installed
+fixture. Set `ALMASI_CLI_SOURCE` and `ALMASI_CORE_SOURCE` to the absolute paths
+of `almasi.cli` and `almasi.a` checkouts before running `python -m unittest discover -s tests` from the
+loader repository. CI supplies pinned CLI and Core revisions and tests the installed
 wheel outside the loader checkout.
 
 ## Publishing
