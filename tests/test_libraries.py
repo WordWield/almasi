@@ -147,7 +147,7 @@ class TestLibraries(unittest.TestCase):
 				self.assertIs(almasi, sys.modules['almasi'])
 				self.assertNotIn('almasi.a', sys.modules)
 
-	# Prefer the common entry while still loading historical library revisions.
+	# Preserve historical entries and resolve main.py in migrated libraries.
 	# ----------------------------------------------------------------------
 	def test_root_entry_selection(self):
 		with tempfile.TemporaryDirectory() as home:
@@ -182,6 +182,13 @@ class TestLibraries(unittest.TestCase):
 
 			with open(os.path.join(path, 'main.py'), 'w') as stream:
 				stream.write('value = 4\n')
+
+			with patch.dict(os.environ, {'ALMASI_PATH': home}), patch.dict(sys.modules):
+				library = _Libraries.imp('example')
+				self.assertEqual(library.value, 3)
+
+			os.remove(os.path.join(path, 'example.py'))
+			os.remove(os.path.join(path, '_example.py'))
 
 			with patch.dict(os.environ, {'ALMASI_PATH': home}), patch.dict(sys.modules):
 				library = _Libraries.imp('example')
