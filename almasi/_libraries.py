@@ -124,10 +124,13 @@ class _Libraries:
 	# ----------------------------------------------------------------------
 	@staticmethod
 	def _get_entry(name, path):
-		entry = os.path.join(path, name + '.py')
+		entry = os.path.join(path, 'main.py')
 
 		if not os.path.isfile(entry):
-			entry = os.path.join(path, '_' + name + '.py')
+			entry = os.path.join(path, name + '.py')
+
+			if not os.path.isfile(entry):
+				entry = os.path.join(path, '_' + name + '.py')
 
 		return entry
 

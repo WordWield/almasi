@@ -147,7 +147,7 @@ class TestLibraries(unittest.TestCase):
 				self.assertIs(almasi, sys.modules['almasi'])
 				self.assertNotIn('almasi.a', sys.modules)
 
-	# Resolve either root entry without accepting the former nested layout.
+	# Prefer the common entry while still loading historical library revisions.
 	# ----------------------------------------------------------------------
 	def test_root_entry_selection(self):
 		with tempfile.TemporaryDirectory() as home:
@@ -179,6 +179,15 @@ class TestLibraries(unittest.TestCase):
 
 			with patch.dict(os.environ, {'ALMASI_PATH': home}), patch.dict(sys.modules):
 				self.assertEqual(_Libraries.imp('example').value, 3)
+
+			with open(os.path.join(path, 'main.py'), 'w') as stream:
+				stream.write('value = 4\n')
+
+			with patch.dict(os.environ, {'ALMASI_PATH': home}), patch.dict(sys.modules):
+				library = _Libraries.imp('example')
+				self.assertEqual(library.value, 4)
+				self.assertEqual(library.__name__, 'almasi.example')
+				self.assertIs(library, sys.modules['almasi.example'])
 
 	# Update before a new import but never replace a loaded module.
 	# ----------------------------------------------------------------------
@@ -359,7 +368,7 @@ class TestLibraries(unittest.TestCase):
 			)
 			self._commit(cli_origin)
 
-			with open(os.path.join(origin, 'example.py'), 'w') as stream:
+			with open(os.path.join(origin, 'main.py'), 'w') as stream:
 				stream.write('''import os
 import sys
 
@@ -369,7 +378,7 @@ if __name__ == '__main__':
 	sys.exit(7)
 ''')
 
-			shutil.copyfile(os.path.join(origin, 'example.py'), os.path.join(origin, 'root', 'test.py'))
+			shutil.copyfile(os.path.join(origin, 'main.py'), os.path.join(origin, 'root', 'test.py'))
 			self._commit(origin)
 
 			environment = dict(os.environ, HOME=home, ALMASI_GIT_BASE=home)
