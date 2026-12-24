@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: WordWield/almasi.cli
-          ref: 111411a27eda4b491024d8b21e05ef2345744083
+          ref: c56288b542d26f1d61e6aaeaad1a65d55587ec41
           path: .ci/cli
       - uses: actions/setup-python@v5
         with:

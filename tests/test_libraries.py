@@ -382,7 +382,7 @@ if __name__ == '__main__':
 			for command in commands:
 				with self.subTest(command=command):
 					process = subprocess.run(
-						[*command, 'library', 'run', 'example', 'demo', 'Word Wield', '--flag'],
+						[*command, 'lib', 'run', 'example', 'demo', 'Word Wield', '--flag'],
 						cwd            = home,
 						env            = environment,
 						capture_output = True,
@@ -401,7 +401,7 @@ if __name__ == '__main__':
 					self.assertTrue(os.path.isdir(os.path.join(cache, 'almasi.example', '.git')))
 
 			process = subprocess.run(
-				[*commands[0], 'library', 'test', 'example', '--flag'],
+				[*commands[0], 'lib', 'test', 'example', '--flag'],
 				cwd            = home,
 				env            = environment,
 				capture_output = True,
@@ -434,7 +434,7 @@ if __name__ == '__main__':
 			self.assertIn('invalid choice', process.stderr)
 
 			process = subprocess.run(
-				[*commands[0], 'library', 'test', 'cli'],
+				[*commands[0], 'lib', 'test', 'cli'],
 				cwd            = home,
 				env            = environment,
 				capture_output = True,

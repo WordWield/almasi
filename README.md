@@ -20,7 +20,7 @@ That's all you need to acquire [Almasi Core](https://github.com/WordWield/almasi
 
 Library checkouts default to `~/almasi/libraries/`; set `ALMASI_PATH` to override this location.
 
-For project development, run `almasi project start <user.project>` from any directory with the environment active. Projects and their shared ontologies live under `~/almasi/projects/<user>/<project>/`. Configure the required cloud credentials as described in the [CLI README](https://github.com/WordWield/almasi.cli). Run `almasi --help` for the live command interface and `almasi library test <library>` to execute a library's tests.
+For project development, run `almasi project start <user.project>` from any directory with the environment active. Projects and their shared ontologies live under `~/almasi/projects/<user>/<project>/`. Configure the required cloud credentials as described in the [CLI README](https://github.com/WordWield/almasi.cli). Run `almasi --help` for the live command interface and `almasi lib test <library>` to execute a library's tests.
 
 ## 1. Your filesystem becomes your architecture
 
